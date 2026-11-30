@@ -74,12 +74,15 @@ int cs_cmd_file_hash(cs_ctx *ctx, const cs_opts *opt, int npos, char **pos)
     int errors = 0;
     for (int i = 0; i < npos; i++) {
         const char *path = pos[i];
-        struct stat sb;
-        if (lstat(path, &sb) != 0) {
+        struct stat sb, lsb;
+        if (stat(path, &sb) != 0) {
             cs_error(ctx, "cannot stat %s", path);
             errors++;
             continue;
         }
+        /* Follow symlinks like sha256sum; report that the path was a link. */
+        bool via_symlink =
+            lstat(path, &lsb) == 0 && S_ISLNK(lsb.st_mode);
         if (!S_ISREG(sb.st_mode)) {
             cs_error(ctx, "not a regular file: %s", path);
             errors++;
@@ -107,6 +110,7 @@ int cs_cmd_file_hash(cs_ctx *ctx, const cs_opts *opt, int npos, char **pos)
             cs_json_str(ctx, "owner", owner);
             cs_json_str(ctx, "modified", mtime);
             cs_json_str(ctx, "type", kind);
+            cs_json_bool(ctx, "symlink", via_symlink);
             cs_json_obj_end(ctx);
         } else {
             cs_print(ctx, "\n  %s%s%s\n", cs_color(ctx, CS_C_BOLD), path,
@@ -117,7 +121,8 @@ int cs_cmd_file_hash(cs_ctx *ctx, const cs_opts *opt, int npos, char **pos)
             cs_kv(ctx, "Mode", "%s", mode);
             cs_kv(ctx, "Owner", "%s", owner);
             cs_kv(ctx, "Modified", "%s", mtime);
-            cs_kv(ctx, "Type", "%s", kind);
+            cs_kv(ctx, "Type", "%s%s", kind,
+                  via_symlink ? " (via symlink)" : "");
         }
     }
     if (ctx->json) {
