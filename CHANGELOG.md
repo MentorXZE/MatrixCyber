@@ -4,7 +4,7 @@ All notable changes to CyberSift are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.1] - 2026-11-30
 
 ### Added
 
@@ -13,8 +13,8 @@ All notable changes to CyberSift are documented here. The format follows
 - `make install` now also provides `cyberShift` and `cybershift` command names
   as shortcuts to `cybersift`, so a case mix-up cannot end in
   "command not found".
-- Release workflow that builds a tested Linux x86_64 tarball and attaches it to
-  GitHub Releases on `v*` tags.
+- Release workflow that builds tested Linux x86_64 tarballs (minimal and full
+  OpenSSL/libpcap builds) and attaches them to GitHub Releases on `v*` tags.
 
 ### Changed
 

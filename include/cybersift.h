@@ -14,7 +14,7 @@
 #include <stdio.h>
 
 #define CS_NAME    "CyberSift"
-#define CS_VERSION "1.0.0"
+#define CS_VERSION "1.0.1"
 #define CS_TAGLINE "Advanced Linux Security Toolkit"
 
 #define CS_EXIT_OK     0

@@ -25,7 +25,9 @@ No sudo? Install for your user only:
 
 Or download a ready-made build from the
 [Releases](https://github.com/MentorXZE/MatrixCyber-9/releases) page, unpack it
-and run `sudo ./install.sh` inside the folder.
+and run `sudo ./install.sh` inside the folder. Pick the `-full` build for TLS
+and packet capture (needs `libssl3` and `libpcap0.8`, already present on most
+desktops) or the `-minimal` build if the program will not start.
 
 Then just run it:
 

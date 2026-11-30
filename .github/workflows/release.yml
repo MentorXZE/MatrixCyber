@@ -21,24 +21,33 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libssl-dev libpcap-dev
 
-      - name: Build and test
-        run: |
-          make
-          make test
+      - name: Run tests
+        run: make test
 
-      - name: Package
+      - name: Package minimal build (no optional libraries needed)
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           if [ "$GITHUB_REF_TYPE" != "tag" ]; then VERSION="dev-${GITHUB_SHA::7}"; fi
-          NAME="cybershift-${VERSION}-linux-x86_64"
+          NAME="cybershift-${VERSION}-linux-x86_64-minimal"
+          make clean >/dev/null
+          make WITH_OPENSSL=0 WITH_PCAP=0
           mkdir -p "dist/$NAME"
           cp build/cybersift "dist/$NAME/cybersift"
-          cp README.md LICENSE install.sh "dist/$NAME/"
-          cp data/advisories.tsv "dist/$NAME/"
+          cp README.md LICENSE install.sh data/advisories.tsv "dist/$NAME/"
           tar -C dist -czf "dist/$NAME.tar.gz" "$NAME"
-          sha256sum "dist/$NAME.tar.gz" > "dist/$NAME.tar.gz.sha256"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          echo "ARCHIVE=dist/$NAME.tar.gz" >> "$GITHUB_ENV"
+
+      - name: Package full build (TLS + packet capture)
+        run: |
+          NAME="cybershift-${VERSION}-linux-x86_64-full"
+          make clean >/dev/null
+          make WITH_OPENSSL=1 WITH_PCAP=1
+          ./build/cybersift --version
+          mkdir -p "dist/$NAME"
+          cp build/cybersift "dist/$NAME/cybersift"
+          cp README.md LICENSE install.sh data/advisories.tsv "dist/$NAME/"
+          tar -C dist -czf "dist/$NAME.tar.gz" "$NAME"
+          ( cd dist && sha256sum ./*.tar.gz > SHA256SUMS )
 
       - name: Publish release
         if: github.ref_type == 'tag'
@@ -47,12 +56,12 @@ jobs:
           name: "CyberSift ${{ env.VERSION }}"
           generate_release_notes: true
           files: |
-            ${{ env.ARCHIVE }}
-            ${{ env.ARCHIVE }}.sha256
+            dist/*.tar.gz
+            dist/SHA256SUMS
 
       - name: Keep build output
         if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v4
         with:
           name: cybershift-linux-x86_64
-          path: dist/*.tar.gz*
+          path: dist/*.tar.gz

@@ -386,14 +386,14 @@ int cs_http_fetch(const char *url, const char *method, int timeout,
         n = snprintf(req, sizeof req,
                      "%s %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: %s/%s\r\n"
                      "Accept: */*\r\nConnection: close\r\n%s%s\r\n",
-                     method, u.path, u.host, "CyberSift", "1.0.0",
+                     method, u.path, u.host, "CyberSift", "1.0.1",
                      extra_headers ? extra_headers : "",
                      extra_headers && *extra_headers ? "" : "");
     else
         n = snprintf(req, sizeof req,
                      "%s %s HTTP/1.1\r\nHost: %s:%s\r\nUser-Agent: %s/%s\r\n"
                      "Accept: */*\r\nConnection: close\r\n%s%s\r\n",
-                     method, u.path, u.host, u.port, "CyberSift", "1.0.0",
+                     method, u.path, u.host, u.port, "CyberSift", "1.0.1",
                      extra_headers ? extra_headers : "",
                      extra_headers && *extra_headers ? "" : "");
     if (n < 0 || (size_t)n >= sizeof req) {
