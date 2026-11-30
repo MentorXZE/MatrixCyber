@@ -1,5 +1,7 @@
 # CyberSift
 
+[![CI](https://github.com/MentorXZE/MatrixCyber-9/actions/workflows/ci.yml/badge.svg)](https://github.com/MentorXZE/MatrixCyber-9/actions/workflows/ci.yml)
+
 **Advanced Linux Security Toolkit** — a modular, dependency-light command-line
 toolkit for authorized system and network security assessment, written in
 C11 for Linux.
