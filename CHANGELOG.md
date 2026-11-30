@@ -15,6 +15,10 @@ All notable changes to CyberSift are documented here. The format follows
   "command not found".
 - Release workflow that builds tested Linux x86_64 tarballs (minimal and full
   OpenSSL/libpcap builds) and attaches them to GitHub Releases on `v*` tags.
+- Windows support through WSL 2: `windows/Install-CyberSift.ps1` installs the
+  toolkit inside Ubuntu and adds a Start-menu app, plus a double-clickable
+  `windows/CyberSift.cmd` launcher. (A native `.exe` is not possible: the
+  checks rely on `/proc`, dpkg, `/etc/shadow` and Linux auth logs.)
 
 ### Changed
 

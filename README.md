@@ -43,23 +43,26 @@ run `hash -r` or open a new terminal, and check that `~/.local/bin` is on your
 
 ## Windows
 
-CyberSift reads Linux internals (`/proc`, dpkg, `/etc/shadow`,
-`/var/log/auth.log`), so on Windows it runs inside WSL 2 — open PowerShell:
+There is no native `.exe`: CyberSift reads Linux internals (`/proc`, dpkg,
+`/etc/shadow`, auth logs), which do not exist on Windows. It runs inside
+WSL 2 instead — same program, same commands.
 
-```powershell
-wsl --install -d Ubuntu
-```
+1. Once, in PowerShell **as Administrator**: `wsl --install -d Ubuntu`, then
+   reboot.
+2. Download `cybershift-...-windows-installer.zip` from
+   [Releases](https://github.com/MentorXZE/MatrixCyber-9/releases) (or use the
+   `windows` folder here), unpack it and right-click
+   `Install-CyberSift.ps1` → *Run with PowerShell*. It installs CyberSift
+   inside Ubuntu and adds a **CyberSift** app to the Start menu.
 
-Then in the Ubuntu terminal:
+Manual route, inside the Ubuntu terminal:
 
 ```sh
-sudo apt update && sudo apt install -y git build-essential libssl-dev libpcap-dev
+sudo apt install -y git build-essential libssl-dev libpcap-dev
 git clone https://github.com/MentorXZE/MatrixCyber-9.git
 cd MatrixCyber-9 && ./install.sh
 cybershift system info
 ```
-
-There is no native `.exe`: those checks only exist on Linux.
 
 ## Common commands
 

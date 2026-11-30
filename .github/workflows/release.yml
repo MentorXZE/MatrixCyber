@@ -34,7 +34,13 @@ jobs:
           mkdir -p "dist/$NAME"
           cp build/cybersift "dist/$NAME/cybersift"
           cp README.md LICENSE install.sh data/advisories.tsv "dist/$NAME/"
+          cp -r windows "dist/$NAME/"
           tar -C dist -czf "dist/$NAME.tar.gz" "$NAME"
+          WNAME="cybershift-${VERSION}-windows-installer"
+          mkdir -p "dist/$WNAME"
+          cp -r windows "dist/$WNAME/"
+          cp README.md "dist/$WNAME/"
+          ( cd dist && zip -q -r "$WNAME.zip" "$WNAME" )
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - name: Package full build (TLS + packet capture)
@@ -46,8 +52,9 @@ jobs:
           mkdir -p "dist/$NAME"
           cp build/cybersift "dist/$NAME/cybersift"
           cp README.md LICENSE install.sh data/advisories.tsv "dist/$NAME/"
+          cp -r windows "dist/$NAME/"
           tar -C dist -czf "dist/$NAME.tar.gz" "$NAME"
-          ( cd dist && sha256sum ./*.tar.gz > SHA256SUMS )
+          ( cd dist && sha256sum ./*.tar.gz ./*.zip > SHA256SUMS )
 
       - name: Publish release
         if: github.ref_type == 'tag'
@@ -57,6 +64,7 @@ jobs:
           generate_release_notes: true
           files: |
             dist/*.tar.gz
+            dist/*.zip
             dist/SHA256SUMS
 
       - name: Keep build output
