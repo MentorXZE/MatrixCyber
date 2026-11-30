@@ -18,6 +18,11 @@ OBJ      := $(patsubst src/%.c,build/obj/%.o,$(SRC))
 LIB_OBJ  := $(filter-out build/obj/main.o,$(OBJ))
 BIN      := build/cybersift
 
+# The canonical command is 'cybersift'. Installer shortcuts are also created
+# for the capitalised 'cyberShift' spelling and the all-lowercase
+# 'cybershift', so a case mix-up does not end in "command not found".
+ALIASES  := cyberShift cybershift
+
 # Optional dependencies (detected at build time; both features degrade
 # gracefully with a clear runtime message when unavailable).
 # Set WITH_OPENSSL=0/1 or WITH_PCAP=0/1 to force optional features off/on.
@@ -87,11 +92,15 @@ test check: $(BIN) $(TEST_BIN)
 install: $(BIN)
 	install -d $(DESTDIR)$(BINDIR)
 	install -m 0755 $(BIN) $(DESTDIR)$(BINDIR)/cybersift
+	@for a in $(ALIASES); do \
+		ln -sf cybersift $(DESTDIR)$(BINDIR)/$$a; \
+	done
 	install -d $(DESTDIR)$(DATADIR)
 	install -m 0644 data/advisories.tsv $(DESTDIR)$(DATADIR)/advisories.tsv
 
 uninstall:
-	rm -f $(DESTDIR)$(BINDIR)/cybersift
+	rm -f $(DESTDIR)$(BINDIR)/cybersift $(DESTDIR)$(BINDIR)/cyberShift \
+	      $(DESTDIR)$(BINDIR)/cybershift
 	rm -rf $(DESTDIR)$(DATADIR)
 
 clean:
