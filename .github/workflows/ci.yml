@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and test (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: minimal
+            with_openssl: "0"
+            with_pcap: "0"
+            install_deps: "false"
+          - name: full
+            with_openssl: "1"
+            with_pcap: "1"
+            install_deps: "true"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install optional dependencies
+        if: matrix.install_deps == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libssl-dev libpcap-dev
+
+      - name: Show build configuration
+        run: make info
+
+      - name: Build
+        run: make WITH_OPENSSL=${{ matrix.with_openssl }} WITH_PCAP=${{ matrix.with_pcap }}
+
+      - name: Run tests
+        run: make test WITH_OPENSSL=${{ matrix.with_openssl }} WITH_PCAP=${{ matrix.with_pcap }}
+
+      - name: Smoke run
+        run: |
+          ./build/cybersift --version
+          ./build/cybersift system info --json | python3 -m json.tool > /dev/null
+          ./build/cybersift system config --json | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['module']=='system'; assert 'findings' in d"
+          ./build/cybersift file hash /bin/true --json | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['files'][0]['sha256'])==64"

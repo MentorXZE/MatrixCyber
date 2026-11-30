@@ -1,0 +1,20 @@
+# CyberSift local advisory database
+# Format (tab-separated): cve  package  operator  fixed_version  cvss  summary  remediation
+# operator compares the INSTALLED version with fixed_version:
+#   <  -> versions older than fixed_version are considered affected
+#   <=, =, >=, > are also supported.
+#
+# IMPORTANT: distribution vendors backport security fixes without changing
+# the upstream version. Treat a match as "review required", cross-check the
+# package changelog or your distribution's security tracker. Maintain this
+# file locally for the systems you are responsible for.
+CVE-2021-4034	policykit-1	<	0.105-31.1	7.8	Local privilege escalation in polkit's pkexec helper (PwnKit).	Update policykit-1 to the fixed release, or remove the SUID bit from /usr/bin/pkexec until patched.
+CVE-2021-3156	sudo	<	1.9.5p2	7.8	Heap buffer overflow in sudo and sudoedit allowing local privilege escalation (Baron Samedit).	Upgrade sudo to 1.9.5p2 or a distribution-patched build.
+CVE-2014-6271	bash	<	4.3-9.1	9.8	Bash evaluates trailing code in environment variables (Shellshock).	Upgrade bash to a patched build and audit CGI/forced-command exposure.
+CVE-2023-4911	libc6	<	2.36-9	7.8	Buffer overflow in the GNU C library dynamic loader (Looney Tunables) enabling local privilege escalation.	Upgrade libc6 to a distribution-patched build.
+CVE-2022-0778	libssl1.1	<	1.1.1n	7.5	Infinite loop in OpenSSL certificate parsing can cause denial of service.	Upgrade OpenSSL to a patched release.
+CVE-2022-0778	libssl3	<	3.0.2	7.5	Infinite loop in OpenSSL certificate parsing can cause denial of service.	Upgrade OpenSSL to a patched release.
+CVE-2023-38408	openssh-client	<	1:9.3p2	9.8	Remote code execution through the OpenSSH ssh-agent PKCS#11 forwarding path.	Upgrade OpenSSH and avoid forwarding ssh-agent to untrusted hosts.
+CVE-2023-38408	openssh-server	<	1:9.3p2	9.8	Remote code execution through the OpenSSH ssh-agent PKCS#11 forwarding path.	Upgrade OpenSSH and avoid forwarding ssh-agent to untrusted hosts.
+CVE-2022-37434	zlib1g	<	1:1.2.12	9.8	Heap buffer overflow in zlib inflate when processing crafted compressed data.	Upgrade zlib1g to a patched build.
+CVE-2023-38545	libcurl4	<	8.4.0	8.8	Heap buffer overflow in curl SOCKS5 hostname handling may enable code execution.	Upgrade curl/libcurl to a distribution-patched build.

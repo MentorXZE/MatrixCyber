@@ -1,0 +1,30 @@
+# Build output
+build/
+*.o
+*.a
+*.so
+cybersift
+
+# Reports and integrity manifests produced during use
+*.report
+*.report.json
+*.manifest
+.cybersift.manifest
+report-*.txt
+audit-*.json
+
+# Editor and OS files
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Local environment / secrets (never commit these)
+.env
+.env.*
+*.pem
+*.key
+
+# Local tooling metadata
+.freebuff/
