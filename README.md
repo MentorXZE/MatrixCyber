@@ -23,11 +23,12 @@ No sudo? Install for your user only:
 ./install.sh --user     # installs to ~/.local/bin
 ```
 
-Or download a ready-made build from the
-[Releases](https://github.com/MentorXZE/MatrixCyber-9/releases) page, unpack it
-and run `sudo ./install.sh` inside the folder. Pick the `-full` build for TLS
-and packet capture (needs `libssl3` and `libpcap0.8`, already present on most
-desktops) or the `-minimal` build if the program will not start.
+Or install the ready-made package from
+[Releases](https://github.com/MentorXZE/MatrixCyber-9/releases):
+
+```sh
+sudo apt install ./cybershift_*_amd64.deb
+```
 
 Then just run it:
 
@@ -43,17 +44,16 @@ run `hash -r` or open a new terminal, and check that `~/.local/bin` is on your
 
 ## Windows
 
-There is no native `.exe`: CyberSift reads Linux internals (`/proc`, dpkg,
-`/etc/shadow`, auth logs), which do not exist on Windows. It runs inside
-WSL 2 instead — same program, same commands.
+The checks need Linux (`/proc`, dpkg, `/etc/shadow`, auth logs), so the
+Windows download is a small launcher that runs CyberSift inside WSL 2 — same
+program, same commands.
 
 1. Once, in PowerShell **as Administrator**: `wsl --install -d Ubuntu`, then
-   reboot.
-2. Download `cybershift-...-windows-installer.zip` from
-   [Releases](https://github.com/MentorXZE/MatrixCyber-9/releases) (or use the
-   `windows` folder here), unpack it and right-click
-   `Install-CyberSift.ps1` → *Run with PowerShell*. It installs CyberSift
-   inside Ubuntu and adds a **CyberSift** app to the Start menu.
+   reboot and open Ubuntu once.
+2. Download **cybershift.exe** from
+   [Releases](https://github.com/MentorXZE/MatrixCyber-9/releases) and
+   double-click it. It installs CyberSift inside Ubuntu (asks your Ubuntu
+   password) and then runs it.
 
 Manual route, inside the Ubuntu terminal:
 

@@ -57,7 +57,7 @@ LDLIBS  += -lpcap
 endif
 LDLIBS  += -lresolv -lm
 
-.PHONY: all clean test check install uninstall info
+.PHONY: all clean test check install uninstall info deb
 
 all: $(BIN)
 
@@ -105,5 +105,42 @@ uninstall:
 
 clean:
 	rm -rf build
+
+# ---------------- Debian package ----------------
+VERSION  := $(shell sed -n 's/^#define CS_VERSION "\(.*\)"/\1/p' include/cybersift.h)
+DEB_ARCH ?= $(shell dpkg --print-architecture 2>/dev/null || echo amd64)
+DEB      := build/cybershift_$(VERSION)_$(DEB_ARCH).deb
+DEB_DEPS := libc6 (>= 2.35)
+ifeq ($(HAVE_OPENSSL),1)
+DEB_DEPS += , libssl3 | libssl3t64
+endif
+ifeq ($(HAVE_PCAP),1)
+DEB_DEPS += , libpcap0.8 | libpcap0.8t64
+endif
+
+deb: $(BIN)
+	@rm -rf build/deb
+	@install -d build/deb/DEBIAN build/deb/usr/bin \
+	            build/deb/usr/share/cybersift build/deb/usr/share/doc/cybersift
+	@install -m 0755 $(BIN) build/deb/usr/bin/cybersift
+	@ln -sf cybersift build/deb/usr/bin/cyberShift
+	@ln -sf cybersift build/deb/usr/bin/cybershift
+	@install -m 0644 data/advisories.tsv build/deb/usr/share/cybersift/advisories.tsv
+	@install -m 0644 LICENSE build/deb/usr/share/doc/cybersift/copyright
+	@printf '%s\n' \
+	  'Package: cybershift' \
+	  'Version: $(VERSION)' \
+	  'Section: utils' \
+	  'Priority: optional' \
+	  'Architecture: $(DEB_ARCH)' \
+	  'Depends: $(DEB_DEPS)' \
+	  'Maintainer: CyberSift contributors <MentorXZE@users.noreply.github.com>' \
+	  'Homepage: https://github.com/MentorXZE/MatrixCyber-9' \
+	  'Description: Linux security toolkit for authorized assessments' \
+	  ' Network, host hardening, vulnerability, password, file integrity,' \
+	  ' web and authentication-log checks in one command-line tool.' \
+	  > build/deb/DEBIAN/control
+	@dpkg-deb --root-owner-group --build build/deb $(DEB)
+	@echo "Built $(DEB)"
 
 FORCE:

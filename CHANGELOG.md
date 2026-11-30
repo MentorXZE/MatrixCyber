@@ -13,12 +13,15 @@ All notable changes to CyberSift are documented here. The format follows
 - `make install` now also provides `cyberShift` and `cybershift` command names
   as shortcuts to `cybersift`, so a case mix-up cannot end in
   "command not found".
-- Release workflow that builds tested Linux x86_64 tarballs (minimal and full
-  OpenSSL/libpcap builds) and attaches them to GitHub Releases on `v*` tags.
-- Windows support through WSL 2: `windows/Install-CyberSift.ps1` installs the
-  toolkit inside Ubuntu and adds a Start-menu app, plus a double-clickable
-  `windows/CyberSift.cmd` launcher. (A native `.exe` is not possible: the
-  checks rely on `/proc`, dpkg, `/etc/shadow` and Linux auth logs.)
+- Release workflow that builds and attaches a Linux `.deb` package and a
+  Windows `cybershift.exe` to GitHub Releases on `v*` tags.
+- `make deb` builds a Debian/Ubuntu/Mint package (`cybershift_<version>_<arch>.deb`)
+  with the three command names, the advisory database and copyright file.
+- Windows `.exe` launcher (`windows/launcher.c`) that runs CyberSift inside
+  WSL 2, installing it there on first run. A native Windows build is not
+  possible: the checks rely on `/proc`, dpkg, `/etc/shadow` and Linux auth logs.
+- `windows/Install-CyberSift.ps1` and `windows/CyberSift.cmd` as a script-based
+  fallback for setting up and starting the WSL version.
 
 ### Changed
 
