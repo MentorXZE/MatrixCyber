@@ -1,6 +1,6 @@
 # CyberSift
 
-[![CI](https://github.com/MentorXZE/MatrixCyber-9/actions/workflows/ci.yml/badge.svg)](https://github.com/MentorXZE/MatrixCyber-9/actions/workflows/ci.yml)
+[![CI](https://github.com/MentorXZE/MatrixCyber/actions/workflows/ci.yml/badge.svg)](https://github.com/MentorXZE/MatrixCyber/actions/workflows/ci.yml)
 
 **A Linux security toolkit in one command.** Port scans, host hardening,
 password checks, CVE matches, TLS/web review and auth-log analysis — one small
@@ -12,8 +12,8 @@ binary, no runtime dependencies.
 ## Install (Linux)
 
 ```sh
-git clone https://github.com/MentorXZE/MatrixCyber-9.git
-cd MatrixCyber-9
+git clone https://github.com/MentorXZE/MatrixCyber.git
+cd MatrixCyber
 ./install.sh            # installs to /usr/local/bin (asks for sudo if needed)
 ```
 
@@ -24,7 +24,7 @@ No sudo? Install for your user only:
 ```
 
 Or install the ready-made package from
-[Releases](https://github.com/MentorXZE/MatrixCyber-9/releases):
+[Releases](https://github.com/MentorXZE/MatrixCyber/releases):
 
 ```sh
 sudo apt install ./cybershift_*_amd64.deb
@@ -51,7 +51,7 @@ program, same commands.
 1. Once, in PowerShell **as Administrator**: `wsl --install -d Ubuntu`, then
    reboot and open Ubuntu once.
 2. Download **cybershift.exe** from
-   [Releases](https://github.com/MentorXZE/MatrixCyber-9/releases) and
+   [Releases](https://github.com/MentorXZE/MatrixCyber/releases) and
    double-click it. It installs CyberSift inside Ubuntu (asks your Ubuntu
    password) and then runs it.
 
@@ -59,8 +59,8 @@ Manual route, inside the Ubuntu terminal:
 
 ```sh
 sudo apt install -y git build-essential libssl-dev libpcap-dev
-git clone https://github.com/MentorXZE/MatrixCyber-9.git
-cd MatrixCyber-9 && ./install.sh
+git clone https://github.com/MentorXZE/MatrixCyber.git
+cd MatrixCyber && ./install.sh
 cybershift system info
 ```
 
