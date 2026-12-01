@@ -54,13 +54,64 @@ static int is_installed(void)
     return run_cmd("wsl.exe -e bash -lc \"command -v cybershift >/dev/null 2>&1\"") == 0;
 }
 
+/* Append one argument, quoted the way CommandLineToArgvW / MSVC's CRT
+ * expect (same rules as Python's subprocess.list2cmdline). */
 static void append_quoted(char *dst, const char *arg)
 {
     size_t used = strlen(dst);
-    if (used + strlen(arg) + 4 >= CMD_MAX)
+    size_t len = strlen(arg);
+    const char *p;
+    int need_quotes = (len == 0);
+    char ch[2];
+
+    for (p = arg; *p; p++) {
+        if (*p == ' ' || *p == '\t' || *p == '"')
+            need_quotes = 1;
+    }
+
+    /* Would not fit: keep the command line well formed rather than truncate. */
+    if (used + 2 * len + 8 >= CMD_MAX)
         return;
+
+    if (!need_quotes) {
+        strcat(dst, " ");
+        strcat(dst, arg);
+        return;
+    }
+
     strcat(dst, " \"");
-    strcat(dst, arg);
+    p = arg;
+    for (;;) {
+        size_t backslashes = 0;
+
+        while (*p == '\\') {
+            backslashes++;
+            p++;
+        }
+        if (*p == '\0') {
+            while (backslashes > 0) {   /* must not escape the closing quote */
+                strcat(dst, "\\\\");
+                backslashes--;
+            }
+            break;
+        }
+        if (*p == '"') {
+            while (backslashes > 0) {
+                strcat(dst, "\\\\");
+                backslashes--;
+            }
+            strcat(dst, "\\\"");
+        } else {
+            while (backslashes > 0) {
+                strcat(dst, "\\");
+                backslashes--;
+            }
+            ch[0] = *p;
+            ch[1] = '\0';
+            strcat(dst, ch);
+        }
+        p++;
+    }
     strcat(dst, "\"");
 }
 
