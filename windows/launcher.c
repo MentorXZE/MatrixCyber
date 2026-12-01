@@ -6,7 +6,12 @@
  * command line through. On first run it offers to install CyberSift inside
  * Ubuntu.
  *
- * Build: cl /O2 launcher.c /Fe:cybershift.exe  (or mingw: gcc launcher.c -o cybershift.exe)
+ * Commands go through a login shell and add ~/.local/bin to PATH, so a
+ * user-local install (`./install.sh --user`) is found as well as a
+ * system-wide one.
+ *
+ * Build: gcc -O2 -Wall -Wextra -static windows/launcher.c -o cybershift.exe
+ *        (MSVC: cl /O2 windows\launcher.c /Fe:cybershift.exe)
  * SPDX-License-Identifier: MIT
  */
 #define _CRT_SECURE_NO_WARNINGS
@@ -16,6 +21,9 @@
 #include <string.h>
 
 #define CMD_MAX 16384
+
+/* Finds both /usr/local/bin (system install) and ~/.local/bin (--user). */
+#define PATH_PREFIX "export PATH=\"$HOME/.local/bin:$PATH\"; "
 
 static int run_cmd(const char *cmd)
 {
@@ -47,11 +55,6 @@ static int run_cmd(const char *cmd)
     CloseHandle(pi.hProcess);
     HeapFree(GetProcessHeap(), 0, line);
     return (int)code;
-}
-
-static int is_installed(void)
-{
-    return run_cmd("wsl.exe -e bash -lc \"command -v cybershift >/dev/null 2>&1\"") == 0;
 }
 
 /* Append one argument, quoted the way CommandLineToArgvW / MSVC's CRT
@@ -115,11 +118,39 @@ static void append_quoted(char *dst, const char *arg)
     strcat(dst, "\"");
 }
 
+/* Build: wsl.exe -e bash -l -c "<script>" cybershift <user args...>
+ *
+ * The arguments are passed as real argv entries to bash (not pasted into the
+ * script text), so quoting and metacharacters survive untouched. */
+static void build_launch_cmd(char *dst, int argc, char **argv)
+{
+    int i;
+
+    strcpy(dst, "wsl.exe -e bash -l -c");
+    append_quoted(dst, PATH_PREFIX "exec cybershift \"$@\"");
+    append_quoted(dst, "cybershift");      /* becomes $0 */
+
+    if (argc > 1) {
+        for (i = 1; i < argc; i++)
+            append_quoted(dst, argv[i]);
+    } else {
+        append_quoted(dst, "--help");
+    }
+}
+
+static int is_installed(void)
+{
+    char cmd[CMD_MAX];
+
+    strcpy(cmd, "wsl.exe -e bash -l -c");
+    append_quoted(cmd, PATH_PREFIX "command -v cybershift >/dev/null 2>&1");
+    return run_cmd(cmd) == 0;
+}
+
 int main(int argc, char **argv)
 {
     char cmd[CMD_MAX];
     int rc;
-    int i;
 
     printf("CyberSift for Windows\n\n");
 
@@ -150,14 +181,7 @@ int main(int argc, char **argv)
         }
     }
 
-    strcpy(cmd, "wsl.exe -e cybershift");
-    if (argc > 1) {
-        for (i = 1; i < argc; i++)
-            append_quoted(cmd, argv[i]);
-    } else {
-        strcat(cmd, " --help");
-    }
-
+    build_launch_cmd(cmd, argc, argv);
     rc = run_cmd(cmd);
 
     if (argc <= 1) {

@@ -65,14 +65,19 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up MSVC
-        uses: ilammy/msvc-dev-cmd@v1
+      - name: Set up MinGW-w64
+        uses: msys2/setup-msys2@v2
         with:
-          arch: x64
+          msystem: UCRT64
+          update: false
+          install: mingw-w64-ucrt-x86_64-gcc
 
       - name: Compile launcher
-        shell: cmd
-        run: cl /nologo /O2 /W3 windows\launcher.c /Fe:cybershift.exe /link /SUBSYSTEM:CONSOLE
+        shell: msys2 {0}
+        run: |
+          gcc -O2 -Wall -Wextra -Wpedantic -Werror -static \
+              windows/launcher.c -o cybershift.exe
+          ls -l cybershift.exe
 
       - name: Read version
         shell: bash
