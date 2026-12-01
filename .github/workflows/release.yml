@@ -28,8 +28,6 @@ jobs:
 
       - name: Build Debian package
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          if [ "$GITHUB_REF_TYPE" != "tag" ]; then VERSION="dev-${GITHUB_SHA::7}"; fi
           make clean >/dev/null
           make WITH_OPENSSL=1 WITH_PCAP=1
           make deb WITH_OPENSSL=1 WITH_PCAP=1
@@ -37,25 +35,13 @@ jobs:
           cp build/*.deb dist/
           dpkg-deb --info dist/*.deb
           dpkg-deb --contents dist/*.deb
-          ( cd dist && sha256sum ./*.deb > SHA256SUMS )
-          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
-      - name: Publish release
-        if: github.ref_type == 'tag'
-        uses: softprops/action-gh-release@v2
-        with:
-          name: "CyberSift ${{ env.VERSION }}"
-          generate_release_notes: true
-          files: |
-            dist/*.deb
-            dist/SHA256SUMS
-
-      - name: Keep build output
-        if: github.ref_type != 'tag'
+      - name: Upload Debian package
         uses: actions/upload-artifact@v4
         with:
           name: cybershift-linux-deb
           path: dist/*.deb
+          if-no-files-found: error
 
   windows-exe:
     name: Build Windows launcher (.exe)
@@ -79,23 +65,49 @@ jobs:
               windows/launcher.c -o cybershift.exe
           ls -l cybershift.exe
 
+      - name: Upload Windows launcher
+        uses: actions/upload-artifact@v4
+        with:
+          name: cybershift-windows-exe
+          path: cybershift.exe
+          if-no-files-found: error
+
+  publish:
+    name: Checksums and release
+    needs: [linux-deb, windows-exe]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Generate one SHA256SUMS for every artifact
+        run: |
+          cd dist
+          ls -l
+          sha256sum cybershift.exe ./*.deb > SHA256SUMS
+          cat SHA256SUMS
+
       - name: Read version
-        shell: bash
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           if [ "$GITHUB_REF_TYPE" != "tag" ]; then VERSION="dev-${GITHUB_SHA::7}"; fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Keep combined artifacts
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cybershift-release
+          path: dist/*
+          if-no-files-found: error
 
       - name: Publish release
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
           name: "CyberSift ${{ env.VERSION }}"
-          files: cybershift.exe
-
-      - name: Keep build output
-        if: github.ref_type != 'tag'
-        uses: actions/upload-artifact@v4
-        with:
-          name: cybershift-windows-exe
-          path: cybershift.exe
+          generate_release_notes: true
+          files: dist/*
