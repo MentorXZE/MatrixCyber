@@ -9,7 +9,8 @@ DESTDIR  ?=
 
 CFLAGS   ?= -O2 -g
 CFLAGS   += -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic -Wshadow \
-            -Wformat=2 -Wstrict-prototypes -Iinclude -Isrc
+            -Wformat=2 -Wstrict-prototypes -Iinclude -Isrc \
+            -DCS_DATADIR=\"$(DATADIR)\"
 LDFLAGS  ?=
 LDLIBS   ?=
 
@@ -66,7 +67,15 @@ $(BIN): $(OBJ)
 	$(CC) $(OBJ) -o $@ $(LDFLAGS) $(LDLIBS)
 	@echo "Built $@ (OpenSSL=$(if $(filter 1,$(HAVE_OPENSSL)),yes,no) libpcap=$(if $(filter 1,$(HAVE_PCAP)),yes,no))"
 
-build/obj/%.o: src/%.c
+# The data directory is baked into the binary, so a change of DATADIR (for
+# example 'make install PREFIX=/opt/cybersift') must rebuild every object.
+DATADIR_STAMP := build/.datadir
+
+$(DATADIR_STAMP): FORCE
+	@mkdir -p $(dir $@)
+	@printf '%s\n' '$(DATADIR)' | cmp -s - $@ || printf '%s\n' '$(DATADIR)' > $@
+
+build/obj/%.o: src/%.c $(DATADIR_STAMP)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 

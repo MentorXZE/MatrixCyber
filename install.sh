@@ -43,8 +43,10 @@ if [ "$PREFIX" = /usr/local ] && [ "$(id -u)" -ne 0 ]; then
     SUDO=sudo
 fi
 
+# PREFIX is passed to the build too: the binary bakes in its data directory
+# so it finds advisories.tsv under a non-default --prefix.
 echo "==> Building (optional OpenSSL/libpcap are auto-detected)"
-make -j"$(nproc 2>/dev/null || echo 2)"
+make -j"$(nproc 2>/dev/null || echo 2)" PREFIX="$PREFIX"
 
 echo "==> Installing to $PREFIX"
 # shellcheck disable=SC2086 # $SUDO is intentionally word-split
